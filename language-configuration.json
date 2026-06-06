@@ -18,5 +18,15 @@
     ["[", "]"],
     ["(", ")"],
     ["\"", "\""]
-  ]
+  ],
+  "folding": {
+    "markers": {
+      "start": "^\\s*(class|model|test)\\b.*:\\s*$",
+      "end": "^\\s*$"
+    }
+  },
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*(class|model|test|try|catch|finally)\\b.*:\\s*$|^\\s*(func|endpoint)\\b.*:\\s*$|^\\s*(if|elif|else|repeat)\\b.*:\\s*.*$",
+    "decreaseIndentPattern": "^\\s*(elif|else|catch|finally)\\b"
+  }
 }

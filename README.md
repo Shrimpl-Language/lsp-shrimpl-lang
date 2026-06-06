@@ -197,16 +197,7 @@ self.update_document(uri, text).await;
 
 ```rust
 async fn reanalyze(&self, uri: Url, text: String) {
-    // 1) Parse
-    let (mut diagnostics, program_opt) = analyze_source(text);
-
-    // 2) Static diagnostics from docs::build_diagnostics
-    if let Some(program) = program_opt {
-        let diags_json: Value = docs::build_diagnostics(&program);
-        diagnostics.extend(convert_static_diagnostics(&diags_json));
-    }
-
-    // 3) Publish
+    let (diagnostics, _program_opt) = analyze_source(text);
     let _ = self.client.publish_diagnostics(uri, diagnostics, None).await;
 }
 ```
@@ -214,30 +205,21 @@ async fn reanalyze(&self, uri: Url, text: String) {
 #### `analyze_source`
 
 * Calls `parse_program(&source)` from the shared parser.
-* On success → returns `(vec![], Some(program))`.
+* On success → calls `analysis::analyze_program(&program, &source)` and converts shared analyzer diagnostics into LSP diagnostics.
 * On failure → attempts to parse an error message of the form `"Line N: ..."` and converts it into a single `Diagnostic`:
 
   * Line numbers are converted to **0-based** for LSP.
-  * The diagnostic currently covers columns 0..200 for that line.
+  * The diagnostic covers the actual parsed line width instead of a fixed column range.
 
-#### `convert_static_diagnostics`
+#### Shared Analyzer Diagnostics
 
-`docs::build_diagnostics(&program)` returns JSON like:
+The LSP uses `shrimpl-language/src/analysis.rs` as the same diagnostic source used by the CLI and API Studio. Analyzer diagnostics include:
 
-```json
-{
-  "errors": [ { "message": "...", "kind": "error" } ],
-  "warnings": [ { "message": "...", "kind": "warning" } ]
-}
-```
-
-`convert_static_diagnostics`:
-
-* Reads `errors` and `warnings` arrays.
-* For each entry, chooses `DiagnosticSeverity::ERROR` or `WARNING` based on the `kind` field.
-* Creates an LSP `Diagnostic` at position `(0, 0)` → `(0, 1)` (we do not yet have exact positions here).
-
-If you enhance `docs::build_diagnostics` with line/column data, this function is where you would wire that into precise `Range` values.
+* Duplicate endpoints.
+* Unused path, function, and method parameters.
+* Undefined function/class/method calls.
+* User function, method, built-in, and type-check arity/type errors.
+* Source ranges for editor squiggles where the source text allows reliable localization.
 
 ---
 
@@ -488,11 +470,10 @@ For Rust-side debugging, instrument with logging (`eprintln!` or `tracing`) and 
 In most cases, changes to the Shrimpl language itself belong in the `shrimpl-language` repo:
 
 1. Update the grammar and AST in `src/parser/*.rs`.
-2. Update interpreter or docs in `src/interpreter` and `src/docs`.
-3. If you add new diagnostics, expose them via `docs::build_diagnostics`.
-4. The LSP will automatically surface these diagnostics because it already calls `docs::build_diagnostics(&program)`.
-
-If you add location info (line/column) to the diagnostics JSON, extend `convert_static_diagnostics` to use it.
+2. Update interpreter behavior in `src/interpreter` if semantics changed.
+3. Add diagnostics in `src/analysis.rs` when the language can catch a problem before runtime.
+4. Keep `syntaxes/shrimpl.tmLanguage.json` and the root grammar copy aligned when syntax changes.
+5. The LSP will automatically surface analyzer diagnostics because it calls `analysis::analyze_program(&program, &source)`.
 
 ### 11.2 Extending hover
 
