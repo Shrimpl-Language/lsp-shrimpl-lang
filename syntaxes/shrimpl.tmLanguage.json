@@ -121,7 +121,7 @@
       "patterns": [
         {
           "name": "support.function.builtin.shrimpl",
-          "match": "\\b(len|upper|lower|number|string|sum|avg|min|max|config_set|config_get|config_has|env|secret|http_get|http_get_json|vec|tensor_add|tensor_dot|df_from_csv|df_head|df_select|linreg_fit|linreg_predict|openai_set_api_key|openai_set_system_prompt|openai_chat|openai_chat_json|openai_mcp_call|orm_insert|orm_find_by_id)\\b"
+          "match": "\\b(len|upper|lower|number|string|type|json_parse|json_stringify|json_pretty|json_get|json_set|contains|join|split|range|list_get|keys|values|sum|avg|min|max|config_set|config_get|config_has|env|secret|http_get|http_get_json|http_post_json|vec|tensor_add|tensor_dot|df_from_csv|df_head|df_select|linreg_fit|linreg_predict|openai_set_api_key|openai_set_system_prompt|openai_chat|openai_chat_json|openai_mcp_call|orm_insert|orm_find_by_id)\\b"
         }
       ]
     },

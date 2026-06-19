@@ -2,7 +2,7 @@
   "name": "shrimpl",
   "displayName": "Shrimpl",
   "description": "Language support for the Shrimpl language (LSP + syntax).",
-  "version": "0.1.6",
+  "version": "1.0.0",
   "publisher": "bdt-apex",
   "repository": {
     "type": "git",

@@ -219,6 +219,7 @@ The LSP uses `shrimpl-language/src/analysis.rs` as the same diagnostic source us
 * Unused path, function, and method parameters.
 * Undefined function/class/method calls.
 * User function, method, built-in, and type-check arity/type errors.
+* Invalid rate-limit values, fragile server declarations, duplicate secrets, duplicate params, duplicate model fields, and duplicate map keys.
 * Source ranges for editor squiggles where the source text allows reliable localization.
 
 ---
@@ -246,11 +247,15 @@ struct MethodOutline { /* class method(args): expr */ }
 struct ClassOutline { /* class Name: ... */ }
 
 #[derive(Debug, Clone)]
+struct ModelOutline { /* model Name: ... */ }
+
+#[derive(Debug, Clone)]
 struct Outline {
     server: Option<ServerOutline>,
     endpoints: Vec<EndpointOutline>,
     functions: Vec<FunctionOutline>,
     classes: Vec<ClassOutline>,
+    models: Vec<ModelOutline>,
 }
 ```
 
@@ -266,6 +271,7 @@ struct Outline {
   * `endpoint METHOD "path"`
   * `func name(args):`
   * `class Name:` plus indented method lines below it.
+  * `model Name:`
 * For each match, records:
 
   * `line` (0-based).
