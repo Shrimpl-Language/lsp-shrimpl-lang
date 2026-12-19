@@ -1,8 +1,8 @@
 {
   "name": "shrimpl",
-  "displayName": "Shrimpl",
-  "description": "Language support for the Shrimpl language (LSP + syntax).",
-  "version": "1.0.0",
+  "displayName": "Shrimpl 2.0",
+  "description": "Language support and sovereign pure-C11 Language Server (LSP) for Shrimpl 2.0 (APIs, MCP, Plugins, WebSockets, Smart Contracts).",
+  "version": "2.0.0",
   "publisher": "bdt-apex",
   "repository": {
     "type": "git",
@@ -16,7 +16,9 @@
   ],
   "keywords": [
     "shrimpl",
-    "education",
+    "shrimpl-2.0",
+    "mcp",
+    "smart-contracts",
     "language",
     "lsp"
   ],

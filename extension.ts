@@ -61,6 +61,10 @@ function platformBinaryName(): string {
     return "shrimpl-lsp-darwin-arm64";
   }
 
+  if (platform === "darwin" && arch === "x64") {
+    return "shrimpl-lsp-darwin-x64";
+  }
+
   // Default / fallback: Linux x64
   return "shrimpl-lsp-linux-x64";
 }
@@ -197,12 +201,28 @@ function getServerCommand(
     path.join("server", bundledBinary),
   );
 
-  outputChannel.appendLine(
-    "[Shrimpl] No custom 'shrimpl.lsp.path' configured. " +
-      `Using bundled language server binary: ${absoluteBundledPath}`,
-  );
+  try {
+    if (fs.existsSync(absoluteBundledPath)) {
+      const stat = fs.statSync(absoluteBundledPath);
+      if (stat.isFile() && stat.size > 0) {
+        outputChannel.appendLine(
+          "[Shrimpl] No custom 'shrimpl.lsp.path' configured. " +
+            `Using bundled language server binary: ${absoluteBundledPath}`,
+        );
+        return absoluteBundledPath;
+      }
+    }
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    outputChannel.appendLine(
+      `[Shrimpl] Could not inspect bundled binary (${absoluteBundledPath}): ${msg}`,
+    );
+  }
 
-  return absoluteBundledPath;
+  outputChannel.appendLine(
+    `[Shrimpl] Bundled binary '${bundledBinary}' not present for ${process.platform}-${process.arch}; falling back to 'shrimpl-lsp' on PATH.`,
+  );
+  return "shrimpl-lsp";
 }
 
 /**

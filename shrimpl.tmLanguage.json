@@ -1,23 +1,16 @@
 {
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "Shrimpl",
   "scopeName": "source.shrimpl",
-  "fileTypes": ["shr"],
   "patterns": [
     { "include": "#comments" },
+    { "include": "#decorators" },
     { "include": "#strings" },
-    { "include": "#attributes" },
-    { "include": "#endpoint-decl" },
-    { "include": "#function-decl" },
-    { "include": "#class-decl" },
-    { "include": "#model-decl" },
-    { "include": "#secret-decl" },
-    { "include": "#test-decl" },
     { "include": "#numbers" },
-    { "include": "#booleans" },
-    { "include": "#http-methods" },
-    { "include": "#types" },
-    { "include": "#builtins" },
     { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#types" },
+    { "include": "#stdlib" },
     { "include": "#operators" }
   ],
   "repository": {
@@ -29,51 +22,60 @@
         }
       ]
     },
+    "decorators": {
+      "patterns": [
+        {
+          "name": "entity.name.function.decorator.shrimpl",
+          "match": "@(?:auth|rate_limit|[A-Za-z_][A-Za-z0-9_]*)\\b"
+        }
+      ]
+    },
     "strings": {
       "patterns": [
         {
           "name": "string.quoted.double.shrimpl",
           "begin": "\"",
-          "beginCaptures": {
-            "0": { "name": "punctuation.definition.string.begin.shrimpl" }
-          },
           "end": "\"",
-          "endCaptures": {
-            "0": { "name": "punctuation.definition.string.end.shrimpl" }
-          },
           "patterns": [
             {
               "name": "constant.character.escape.shrimpl",
-              "match": "\\\\."
+              "match": "\\\\([\"\\\\nrt0{])"
+            },
+            {
+              "name": "meta.embedded.expression.shrimpl",
+              "begin": "\\{",
+              "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.shrimpl" } },
+              "end": "\\}",
+              "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.shrimpl" } },
+              "patterns": [
+                { "include": "#numbers" },
+                { "include": "#keywords" },
+                { "include": "#constants" },
+                { "include": "#stdlib" },
+                { "include": "#operators" }
+              ]
             }
           ]
-        }
-      ]
-    },
-    "attributes": {
-      "patterns": [
-        {
-          "name": "meta.attribute.rate-limit.shrimpl",
-          "match": "^\\s*(@rate_limit)\\b",
-          "captures": {
-            "1": { "name": "entity.other.attribute-name.shrimpl" }
-          }
         }
       ]
     },
     "numbers": {
       "patterns": [
         {
-          "name": "constant.numeric.shrimpl",
-          "match": "\\b\\d+(?:\\.\\d+)?\\b"
-        }
-      ]
-    },
-    "booleans": {
-      "patterns": [
+          "name": "constant.numeric.hex.shrimpl",
+          "match": "\\b0[xX][0-9a-fA-F_]+\\b"
+        },
         {
-          "name": "constant.language.boolean.shrimpl",
-          "match": "\\b(true|false)\\b"
+          "name": "constant.numeric.binary.shrimpl",
+          "match": "\\b0[bB][01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.shrimpl",
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*([eE][+-]?[0-9]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.shrimpl",
+          "match": "\\b[0-9][0-9_]*\\b"
         }
       ]
     },
@@ -81,31 +83,27 @@
       "patterns": [
         {
           "name": "keyword.control.shrimpl",
-          "match": "\\b(if|elif|else|repeat|times|try|catch|finally|and|or)\\b"
+          "match": "\\b(if|elif|else|for|in|while|repeat|times|match|case|try|catch|finally|throw|return|break|continue|and|or|not|as|import)\\b"
         },
         {
           "name": "keyword.declaration.shrimpl",
-          "match": "\\b(server|endpoint|func|class|model|secret|test|assert|import)\\b"
+          "match": "\\b(let|const|func|fn|class|model|enum|secret|test|assert|server|endpoint|websocket|on|tool|resource|prompt|plugin|capability|contract|state|event|action|view|emit|require|static|init|version|body|pk|auto|unique)\\b"
         },
         {
-          "name": "keyword.other.shrimpl",
-          "match": "\\b(json|pk)\\b"
+          "name": "keyword.other.http.shrimpl",
+          "match": "\\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\\b"
         }
       ]
     },
-    "operators": {
+    "constants": {
       "patterns": [
         {
-          "name": "keyword.operator.shrimpl",
-          "match": "==|!=|<=|>=|[+\\-*/<>:=]"
-        }
-      ]
-    },
-    "http-methods": {
-      "patterns": [
+          "name": "constant.language.shrimpl",
+          "match": "\\b(true|false|none)\\b"
+        },
         {
-          "name": "support.constant.httpmethod.shrimpl",
-          "match": "\\b(GET|POST)\\b"
+          "name": "variable.language.self.shrimpl",
+          "match": "\\bself\\b"
         }
       ]
     },
@@ -113,95 +111,27 @@
       "patterns": [
         {
           "name": "support.type.shrimpl",
-          "match": "\\b(int|integer|number|float|double|real|string|text|bool|boolean|any)\\b"
+          "match": "\\b(int|u64|i64|float|string|bool|bytes|address|list|map|any|number)\\b"
         }
       ]
     },
-    "builtins": {
+    "stdlib": {
       "patterns": [
         {
-          "name": "support.function.builtin.shrimpl",
-          "match": "\\b(len|upper|lower|number|string|type|json_parse|json_stringify|json_pretty|json_get|json_set|contains|join|split|range|list_get|keys|values|sum|avg|min|max|config_set|config_get|config_has|env|secret|http_get|http_get_json|http_post_json|vec|tensor_add|tensor_dot|df_from_csv|df_head|df_select|linreg_fit|linreg_predict|openai_set_api_key|openai_set_system_prompt|openai_chat|openai_chat_json|openai_mcp_call|orm_insert|orm_find_by_id)\\b"
-        }
-      ]
-    },
-    "endpoint-decl": {
-      "patterns": [
-        {
-          "name": "meta.endpoint.shrimpl",
-          "match": "\\b(endpoint)\\s+(GET|POST)\\s+(\"[^\"]*\")",
-          "captures": {
-            "1": { "name": "keyword.declaration.endpoint.shrimpl" },
-            "2": { "name": "support.constant.httpmethod.shrimpl" },
-            "3": { "name": "string.quoted.double.path.shrimpl" }
-          }
-        }
-      ]
-    },
-    "function-decl": {
-      "patterns": [
-        {
-          "name": "meta.function.shrimpl",
-          "match": "\\b(func)\\s+([A-Za-z_][A-Za-z0-9_]*)",
-          "captures": {
-            "1": { "name": "keyword.declaration.function.shrimpl" },
-            "2": { "name": "entity.name.function.shrimpl" }
-          }
-        }
-      ]
-    },
-    "class-decl": {
-      "patterns": [
-        {
-          "name": "meta.class.shrimpl",
-          "match": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_]*)",
-          "captures": {
-            "1": { "name": "keyword.declaration.class.shrimpl" },
-            "2": { "name": "entity.name.type.class.shrimpl" }
-          }
-        }
-      ]
-    },
-    "model-decl": {
-      "patterns": [
-        {
-          "name": "meta.model.shrimpl",
-          "match": "\\b(model)\\s+([A-Za-z_][A-Za-z0-9_]*)",
-          "captures": {
-            "1": { "name": "keyword.declaration.model.shrimpl" },
-            "2": { "name": "entity.name.type.model.shrimpl" }
-          }
+          "name": "support.class.namespace.shrimpl",
+          "match": "\\b(math|text|list|json|bytes|crypto|db|http|ws|net|ai|mcp|plugins|time|fs|sys|df|ml|config)\\b(?=\\.)"
         },
         {
-          "name": "variable.other.member.model-field.shrimpl",
-          "match": "^\\s+([A-Za-z_][A-Za-z0-9_]*\\??)\\s*:",
-          "captures": {
-            "1": { "name": "variable.other.member.model-field.shrimpl" }
-          }
+          "name": "support.function.builtin.shrimpl",
+          "match": "\\b(print|println|len|str|int|float|bool|type|range|keys|values|push|pop|slice|contains|split|join|trim|lower|upper|replace|starts_with|ends_with|checked_add|checked_sub|checked_mul|checked_div|ok|err|is_ok|is_err|unwrap_or|schema|response|spawn|channel|assert_eq|assert_err|env)\\b"
         }
       ]
     },
-    "secret-decl": {
+    "operators": {
       "patterns": [
         {
-          "name": "meta.secret.shrimpl",
-          "match": "\\b(secret)\\s+([A-Z_][A-Z0-9_]*)\\s*=",
-          "captures": {
-            "1": { "name": "keyword.declaration.secret.shrimpl" },
-            "2": { "name": "variable.other.constant.secret.shrimpl" }
-          }
-        }
-      ]
-    },
-    "test-decl": {
-      "patterns": [
-        {
-          "name": "meta.test.shrimpl",
-          "match": "\\b(test)\\s+(\"[^\"]*\")",
-          "captures": {
-            "1": { "name": "keyword.declaration.test.shrimpl" },
-            "2": { "name": "string.quoted.double.test-name.shrimpl" }
-          }
+          "name": "keyword.operator.shrimpl",
+          "match": "(\\?\\?|->|==|!=|<=|>=|<<|>>|\\+=|-=|\\*=|/=|[+\\-*/%&|^~<>!=])"
         }
       ]
     }
