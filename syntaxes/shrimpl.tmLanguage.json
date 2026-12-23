@@ -83,7 +83,7 @@
       "patterns": [
         {
           "name": "keyword.control.shrimpl",
-          "match": "\\b(if|elif|else|for|in|while|repeat|times|match|case|try|catch|finally|throw|return|break|continue|and|or|not|as|import)\\b"
+          "match": "\\b(if|elif|else|for|in|while|repeat|times|match|case|try|catch|finally|throw|return|break|continue|and|or|not|as|import|async|await)\\b"
         },
         {
           "name": "keyword.declaration.shrimpl",
@@ -111,7 +111,7 @@
       "patterns": [
         {
           "name": "support.type.shrimpl",
-          "match": "\\b(int|u64|i64|float|string|bool|bytes|address|list|map|any|number)\\b"
+          "match": "\\b(int|u64|i64|float|string|bool|bytes|address|list|map|tensor|any|number)\\b"
         }
       ]
     },
@@ -119,7 +119,7 @@
       "patterns": [
         {
           "name": "support.class.namespace.shrimpl",
-          "match": "\\b(math|text|list|json|bytes|crypto|db|http|ws|net|ai|mcp|plugins|time|fs|sys|df|ml|config)\\b(?=\\.)"
+          "match": "\\b(math|text|list|json|bytes|crypto|db|http|ws|net|ai|mcp|plugins|time|fs|sys|df|ml|config|tensor|nn|optim|jepa|tokenizer)\\b(?=\\.)"
         },
         {
           "name": "support.function.builtin.shrimpl",

@@ -1,8 +1,8 @@
 {
   "name": "shrimpl",
   "displayName": "Shrimpl 2.0",
-  "description": "Language support and sovereign pure-C11 Language Server (LSP) for Shrimpl 2.0 (APIs, MCP, Plugins, WebSockets, Smart Contracts).",
-  "version": "2.0.0",
+  "description": "Language support, sovereign pure-C11 Language Server (LSP), and DAP Debugger for Shrimpl 2.0 (AI/LLM/JEPA, APIs, MCP, Plugins, WebSockets, EVM/Solana Smart Contracts).",
+  "version": "2.1.0",
   "publisher": "bdt-apex",
   "repository": {
     "type": "git",
@@ -17,10 +17,15 @@
   "keywords": [
     "shrimpl",
     "shrimpl-2.0",
+    "ai",
+    "llm",
+    "jepa",
     "mcp",
     "smart-contracts",
     "language",
-    "lsp"
+    "lsp",
+    "dap",
+    "debugger"
   ],
   "icon": "icons/shr.png",
   "galleryBanner": {
@@ -28,7 +33,9 @@
     "theme": "dark"
   },
   "activationEvents": [
-    "onLanguage:shrimpl"
+    "onLanguage:shrimpl",
+    "onDebugInitialConfigurations",
+    "onDebugResolve:shrimpl"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -51,10 +58,73 @@
         "path": "./syntaxes/shrimpl.tmLanguage.json"
       }
     ],
+    "debuggers": [
+      {
+        "type": "shrimpl",
+        "label": "Shrimpl 2.0 Debugger",
+        "languages": [
+          "shrimpl"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Absolute path to the Shrimpl (.shr) program to debug.",
+                "default": "${file}"
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Automatically pause on the first executable line.",
+                "default": false
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Command-line arguments passed to the Shrimpl program.",
+                "default": []
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "shrimpl",
+            "request": "launch",
+            "name": "Debug Current Shrimpl File",
+            "program": "${file}",
+            "stopOnEntry": false
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Shrimpl: Launch Program",
+            "description": "Launch and debug a Shrimpl 2.0 (.shr) file via `shrimpl dap`",
+            "body": {
+              "type": "shrimpl",
+              "request": "launch",
+              "name": "Launch Shrimpl Program",
+              "program": "^\"\\${workspaceFolder}/${1:main.shr}\"",
+              "stopOnEntry": false
+            }
+          }
+        ]
+      }
+    ],
     "configuration": {
       "type": "object",
       "title": "Shrimpl",
       "properties": {
+        "shrimpl.runtime.path": {
+          "type": "string",
+          "default": "shrimpl",
+          "description": "Path or executable name for the Shrimpl 2.0 runtime CLI used by the DAP debugger (`shrimpl dap`)."
+        },
         "shrimpl.lsp.path": {
           "type": "string",
           "default": "",

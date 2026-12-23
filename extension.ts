@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
+// Copyright (c) 2025-2026 Aisen D. Lopez-Ramos & BDT Apex Engineering
+//
 // src/extension.ts
 //
 // Shrimpl VS Code extension entry point.
@@ -305,6 +308,24 @@ export async function activate(
       `[Shrimpl] Failed to start language server: ${msg}`,
     );
   }
+
+  // Register pure-C11 DAP debugger (`shrimpl dap`)
+  context.subscriptions.push(
+    vscode.debug.registerDebugAdapterDescriptorFactory("shrimpl", {
+      createDebugAdapterDescriptor(): vscode.ProviderResult<vscode.DebugAdapterDescriptor> {
+        const cfg = vscode.workspace.getConfiguration("shrimpl");
+        const rawRuntime = (cfg.get<string>("runtime.path") ?? "shrimpl").trim();
+        const runtimeCmd =
+          rawRuntime.length > 0
+            ? resolveServerCommand(rawRuntime, outputChannel)
+            : "shrimpl";
+        outputChannel.appendLine(
+          `[Shrimpl] Launching DAP debugger: ${runtimeCmd} dap`,
+        );
+        return new vscode.DebugAdapterExecutable(runtimeCmd, ["dap"]);
+      },
+    }),
+  );
 
   // React to configuration changes
   context.subscriptions.push(
